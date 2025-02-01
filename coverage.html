@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>cmd: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/hostedbrains/buildutil/cmd/root.go (12.4%)</option>
+				
+				<option value="file1">github.com/hostedbrains/buildutil/main.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Package cmd Copyright (c) 2024 Hostedbrains.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
+package cmd
+
+import (
+        "errors"
+        "fmt"
+        "github.com/hostedbrains/toolbox"
+        "log"
+        "os"
+        "os/exec"
+        "strconv"
+        "strings"
+        "time"
+        "unicode/utf8"
+
+        "github.com/spf13/cobra"
+        "github.com/spf13/viper"
+)
+
+var cfgFile string
+
+// rootCmd represents the base command when called without any subcommands
+var rootCmd = &amp;cobra.Command{
+        Use:   "buildutil",
+        Short: "This is a utility for building GO projects",
+        Long: `This is a utility for building GO projects.
+The buildutil CLI helps you to build your GO project in a quick and easy way.
+The buildutil CLI allows you to increment your version parts.`,
+        // Uncomment the following line if your bare application
+        // has an action associated with it:
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                if incrementMajor </span><span class="cov0" title="0">{
+                        fmt.Println("Incrementing major version")
+                        incrementVersionFunc("major")
+                }</span>
+                <span class="cov0" title="0">if incrementMinor </span><span class="cov0" title="0">{
+                        fmt.Println("Incrementing minor version")
+                        incrementVersionFunc("minor")
+                }</span>
+                <span class="cov0" title="0">if incrementPatch </span><span class="cov0" title="0">{
+                        fmt.Println("Incrementing patch version")
+                        incrementVersionFunc("patch")
+                }</span>
+                <span class="cov0" title="0">if initVersionFile </span><span class="cov0" title="0">{
+                        fmt.Println("Creating new version file")
+                        createVersionFile()
+                }</span>
+                <span class="cov0" title="0">if setup </span><span class="cov0" title="0">{
+                        fmt.Println("Creating new buildutil.yaml file")
+                        createBuildutilConfigFile()
+                }</span>
+                <span class="cov0" title="0">if build </span><span class="cov0" title="0">{
+                        fmt.Println("Building module")
+                        fmt.Println("Module output: " + output)
+
+                        buildModule(withLDFlags)
+                }</span>
+                <span class="cov0" title="0">if version </span><span class="cov0" title="0">{
+                        fmt.Println("Version information")
+                        fmt.Println("Version: " + Version)
+                        fmt.Println("Build Date and Time: " + BuildTime)
+                        fmt.Println("Git Hash: " + GitHash)
+                }</span>
+                <span class="cov0" title="0">if updateVersionData </span><span class="cov0" title="0">{
+                        fmt.Println("Updating version Data")
+                        updateVersionDataFunc()
+                }</span>
+        },
+}
+
+var incrementMajor bool
+var incrementMinor bool
+var incrementPatch bool
+var initVersionFile bool
+var setup bool
+var build bool
+var version bool
+var withLDFlags bool
+var updateVersionData bool
+var output string
+
+// Version defines the current semantic version of the application.
+var Version = "v0.3.3"
+
+// BuildTime indicates the date and time when the application build was created, formatted in ISO 8601.
+var BuildTime = "2025-02-01T23:26:24"
+
+// GitHash contains the shortened Git commit hash representing the current state of the codebase during build time.
+var GitHash = "22676ee"
+var versionFile = "./.version"
+
+// Execute adds all child commands to the root command and sets flags appropriately.
+// This is called by main.main(). It only needs to happen once to the rootCmd.
+func Execute(version string, buildTime string, gitHash string) <span class="cov0" title="0">{
+        // Set version information
+        Version = version
+        BuildTime = buildTime
+        GitHash = gitHash
+
+        // Execute the root command
+        err := rootCmd.Execute()
+        if err != nil </span><span class="cov0" title="0">{
+                os.Exit(1)
+        }</span>
+}
+
+func init() <span class="cov8" title="1">{
+        //cobra.OnInitialize(initConfig)
+        initConfig()
+
+        // Here you will define your flags and configuration settings.
+        // Cobra supports persistent flags, which, if defined here,
+        // will be global for your application.
+        rootCmd.PersistentFlags().StringVar(&amp;cfgFile, "config", "", "config file (default is $HOME/.testing.yaml)")
+
+        rootCmd.PersistentFlags().BoolVarP(&amp;incrementMajor, "incrementMajor", "", false, "Increment the major version, default false")
+        rootCmd.PersistentFlags().BoolVarP(&amp;incrementMinor, "incrementMinor", "", false, "Increment the minor version, default false")
+        rootCmd.PersistentFlags().BoolVarP(&amp;incrementPatch, "incrementPatch", "", false, "Increment the patch version, default false")
+        rootCmd.PersistentFlags().BoolVarP(&amp;initVersionFile, "initVersion", "", false, "Create new version file with initial version of 0.0.1")
+        rootCmd.PersistentFlags().BoolVarP(&amp;setup, "setup", "", false, "Create new buildutil.yaml file with defaults.")
+        rootCmd.PersistentFlags().BoolVarP(&amp;build, "build", "b", false, "Build the module")
+        rootCmd.PersistentFlags().BoolVarP(&amp;version, "version", "v", false, "Print version information")
+        rootCmd.PersistentFlags().BoolVarP(&amp;withLDFlags, "withLDFlags", "f", false, "Include LDFlags with the build.")
+        rootCmd.PersistentFlags().BoolVarP(&amp;updateVersionData, "updateVersionData", "u", false, "Update the version data in main.go.")
+        rootCmd.PersistentFlags().StringVarP(&amp;output, "output", "o", "", "Build output e.g. '-o bin/moduleName' (required if build is set)")
+
+        rootCmd.MarkFlagsRequiredTogether("build", "output")
+        //fmt.Printf("Version file: %s\n", viper.GetString("buildutil.version.file"))
+        //fmt.Printf("Version file path: %s\n", viper.GetString("buildutil.version.path"))
+        versionFile = viper.GetString("buildutil.version.path") + viper.GetString("buildutil.version.file")
+        //fmt.Printf("Version File: %s\n", versionFile)
+
+        //rootCmd.MarkPersistentFlagRequired("region")
+}</span>
+
+func checkVersionFile() <span class="cov0" title="0">{
+        var tools toolbox.Tools
+
+        if tools.CheckFileExist(versionFile) </span>{<span class="cov0" title="0">
+                // file exists
+                //fmt.Printf("Version File exists: %s\n", versionFile)
+        }</span> else<span class="cov0" title="0"> {
+                // file does not exist
+                fmt.Printf("Version File does not exist: %s\n", versionFile)
+                fmt.Printf("Init version file flag value: %v\n", initVersionFile)
+                fmt.Println("Run the 'buildutil --initVersion' first!")
+                os.Exit(1)
+        }</span>
+}
+
+func check(e error) <span class="cov0" title="0">{
+        if e != nil </span><span class="cov0" title="0">{
+                panic(e)</span>
+        }
+}
+
+func trimFirstRune(s string) string <span class="cov0" title="0">{
+        _, i := utf8.DecodeRuneInString(s)
+        return s[i:]
+}</span>
+
+func incrementVersionFunc(semver string) <span class="cov0" title="0">{
+        checkVersionFile()
+        // Read the current version file
+        dat, err := os.ReadFile(".version")
+        check(err)
+        fmt.Println(string(dat))
+        // Extract version parts from the string as Major, Minor and Patch
+        verString := trimFirstRune(string(dat))
+        s := strings.Split(verString, ".")
+        major, err := strconv.ParseInt(s[0], 0, 64)
+        check(err)
+        minor, err := strconv.ParseInt(s[1], 0, 64)
+        check(err)
+        patch, err := strconv.ParseInt(s[2], 0, 64)
+        check(err)
+
+        fmt.Printf("Current version = Major: %d, Minor: %d, Patch: %d\n", major, minor, patch)
+        // Increment correct part of version
+        switch semver </span>{
+        case "major":<span class="cov0" title="0">
+                major++
+                minor = 0
+                patch = 0</span>
+        case "minor":<span class="cov0" title="0">
+                minor++
+                patch = 0</span>
+        case "patch":<span class="cov0" title="0">
+                patch++</span>
+        }
+        <span class="cov0" title="0">fmt.Printf("New version = Major: %d, Minor: %d, Patch: %d\n", major, minor, patch)
+        // Format version string as Major.Minor.Patch
+        versionString := fmt.Sprintf("v%d.%d.%d", major, minor, patch)
+        // write the new version to the file
+        err = os.WriteFile(viper.GetString("buildutil.version.path")+viper.GetString("buildutil.version.file"), []byte(versionString), 0666)
+        check(err)</span>
+}
+
+func createVersionFile() <span class="cov0" title="0">{
+        // Create a new version file with initial version of 0.0.1
+        err := os.WriteFile(".version", []byte("v0.0.1"), 0666)
+        check(err)
+}</span>
+
+func createBuildutilConfigFile() <span class="cov0" title="0">{
+        // Get current working directory
+        currentWD, err := os.Getwd()
+        cobra.CheckErr(err)
+        // Search config in home directory with name ".testing" (without extension).
+        viper.AddConfigPath(currentWD)
+        viper.SetConfigType("yaml")
+        viper.SetConfigName("buildutil")
+        viper.Set("buildutil.version.path", "./")
+        viper.Set("buildutil.version.file", ".version")
+        // Save the updated configuration to the file
+        err = viper.SafeWriteConfigAs("./buildutil.yaml")
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Error writing config file, %s", err)
+        }</span> else<span class="cov0" title="0"> {
+                fmt.Println("Configuration written successfully")
+        }</span>
+}
+
+func updateBuildutilConfigFile(version string, buildDate string, gitHash string) <span class="cov0" title="0">{
+        //fmt.Println("Updating buildutil config file")
+        // Get current working directory
+        currentWD, err := os.Getwd()
+        cobra.CheckErr(err)
+        // Search config in home directory with name ".testing" (without extension).
+        viper.AddConfigPath(currentWD)
+        viper.SetConfigType("yaml")
+        viper.SetConfigName("buildutil")
+        viper.SetConfigFile("./buildutil.yaml")
+        err = viper.ReadInConfig()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Error reading config file, %s", err)
+                return
+        }</span>
+        //fmt.Println("Config file found:", viper.ConfigFileUsed())
+        //fmt.Println("Config: ", viper.AllSettings())
+        <span class="cov0" title="0">viper.Set("buildutil.versiondata.version", version)
+        viper.Set("buildutil.versiondata.builddate", buildDate)
+        viper.Set("buildutil.versiondata.githash", gitHash)
+        // Save the updated configuration to the file
+        err = viper.WriteConfig()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Error writing config file, %s", err)
+        }</span> else<span class="cov0" title="0"> {
+                fmt.Println("Configuration written successfully")
+        }</span>
+}
+
+func buildModule(withLDFlags bool) <span class="cov0" title="0">{
+        // Check if LDFlags to be included
+        checkVersionFile()
+        if withLDFlags </span><span class="cov0" title="0">{
+                // Get the version from the version file
+                dat, err := os.ReadFile(viper.GetString("buildutil.version.path") + viper.GetString("buildutil.version.file"))
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err)
+                }</span>
+                <span class="cov0" title="0">verString := string(dat)
+                // Format the build date time
+                t := time.Now()
+                formatted := fmt.Sprintf("%d-%02d-%02dT%02d:%02d:%02d",
+                        t.Year(), t.Month(), t.Day(),
+                        t.Hour(), t.Minute(), t.Second())
+                buildDateTime := formatted
+                //fmt.Printf("Build Date Time: %q\n", buildDateTime)
+                // get git hash git rev-parse --short HEAD
+                cmd := exec.Command("git", "rev-parse", "--short", "HEAD")
+                var out strings.Builder
+                cmd.Stdout = &amp;out
+                err = cmd.Run()
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err)
+                }</span>
+                <span class="cov0" title="0">gitHashString := strings.TrimRight(out.String(), "\n")
+                //fmt.Printf("Git Hash: %q\n", gitHashString)
+                ldflags := "-ldflags=-s -X 'main.Version=" + verString + "' -X 'main.BuildTime=" + buildDateTime + "' -X 'main.GitHash=" + gitHashString + "'"
+                fmt.Println("LDFlags: " + ldflags)
+                // Set the LDFlags for the build
+                updateBuildutilConfigFile(verString, buildDateTime, gitHashString)
+                executeBuild(ldflags)</span>
+        } else<span class="cov0" title="0"> {
+                executeBuild("")
+        }</span>
+
+}
+
+func executeBuild(flags string) <span class="cov0" title="0">{
+        // Build the module
+        updateVersionDataFunc()
+        cmd := exec.Command("go", "build CGO_ENABLED=0 ", flags, "-o", output, ".")
+        fmt.Println("Build Command to execute: ", cmd)
+        // Check if there is an error running the command
+        if errors.Is(cmd.Err, exec.ErrDot) </span><span class="cov0" title="0">{
+                cmd.Err = nil
+        }</span>
+        <span class="cov0" title="0">out, err := cmd.CombinedOutput()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("cmd.Run() failed with %v:\n\noutput:\n\n%s\n", err, out)
+        }</span>
+}
+
+// initConfig reads in config file and ENV variables if set.
+func initConfig() <span class="cov8" title="1">{
+        if cfgFile != "" </span><span class="cov0" title="0">{
+                // Use config file from the flag.
+                var tools toolbox.Tools
+
+                if tools.CheckFileExist(cfgFile) </span>{<span class="cov0" title="0">
+                        // file exists
+                        //fmt.Printf("Buildutil config File exists: %s\n", cfgFile)
+                }</span> else<span class="cov0" title="0"> {
+                        // file does not exist
+                        fmt.Printf("Buildutil config File does not exist: %s\n", cfgFile)
+                        fmt.Fprintln(os.Stderr, "\nConfig File not found, executing the setup to build default buildutil.yaml file!")
+                        createBuildutilConfigFile()
+                }</span>
+                <span class="cov0" title="0">viper.SetConfigFile(cfgFile)</span>
+        } else<span class="cov8" title="1"> {
+                // Get current working Directory
+                currentWD, err := os.Getwd()
+                cobra.CheckErr(err)
+                //fmt.Println("Current Working Directory: ", currentWD)
+                // Search config in home directory with name ".testing" (without extension).
+                viper.AddConfigPath(currentWD)
+                viper.SetConfigType("yaml")
+                viper.SetConfigName("buildutil")
+        }</span>
+
+        <span class="cov8" title="1">viper.AutomaticEnv() // read in environment variables that match
+        //fmt.Printf("Setup flag value: %t\n", setup)
+        // If a config file is found, read it in.
+        if !setup </span><span class="cov8" title="1">{
+                // If a config file is found, read it in.
+                if err := viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
+                        var configFileNotFoundError viper.ConfigFileNotFoundError
+
+                        if errors.As(err, &amp;configFileNotFoundError) </span><span class="cov0" title="0">{
+                                // Config file not found; ignore error if desired
+                                fmt.Fprintln(os.Stderr, "\nConfig File not found, executing the setup to build default buildutil.yaml file!")
+                                createBuildutilConfigFile()
+                        }</span> else<span class="cov0" title="0"> {
+                                // Config file was found but another error was produced
+                                panic(fmt.Errorf("fatal error config file: %w", err))</span>
+                        }
+                }
+
+        }
+
+        //fmt.Fprintln(os.Stderr, "Using config file:", viper.ConfigFileUsed())
+}
+
+func updateVersionDataFunc() <span class="cov0" title="0">{
+        var tools toolbox.Tools
+        fmt.Println("Inside the update version data function.")
+        var versionData = tools.LoadVersionInfo("buildutil", "yaml", "buildutil.yaml")
+        var version = versionData.Version
+        var buildTime = versionData.Builddate
+        var gitHash = versionData.Githash
+        //fmt.Println("Version: ", version)
+        fileNamePath := "main.go"
+        if _, err := os.Stat(fileNamePath); os.IsNotExist(err) </span><span class="cov0" title="0">{
+                fmt.Printf("File %v does not exist\n", fileNamePath)
+                return
+        }</span>
+        <span class="cov0" title="0">dat, err := os.ReadFile(fileNamePath)
+
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error reading file:", err)
+        }</span>
+
+        <span class="cov0" title="0">lines := strings.Split(string(dat), "\n")
+
+        for i, line := range lines </span><span class="cov0" title="0">{
+                if strings.Contains(line, "var Version string") </span><span class="cov0" title="0">{
+                        lines[i] = "var Version string = \"" + version + "\""
+                }</span>
+                <span class="cov0" title="0">if strings.Contains(line, "var BuildTime string") </span><span class="cov0" title="0">{
+                        lines[i] = "var BuildTime string = \"" + buildTime + "\""
+                }</span>
+                <span class="cov0" title="0">if strings.Contains(line, "var GitHash string") </span><span class="cov0" title="0">{
+                        lines[i] = "var GitHash string = \"" + gitHash + "\""
+                }</span>
+        }
+
+        <span class="cov0" title="0">output := strings.Join(lines, "\n")
+
+        err = os.WriteFile("./main.go", []byte(output), 0644)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error reading file:", err)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Package main Copyright (c) 2024 Hostedbrains.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
+package main
+
+import "github.com/hostedbrains/buildutil/cmd"
+
+// Version indicates the current version of the application as a semantic version string.
+var Version string = "v0.3.3"
+
+// BuildTime represents the build timestamp of the application, typically set during the build process.
+var BuildTime string = "2025-02-01T23:43:17"
+
+// GitHash represents the current Git commit hash of the application's source code, often set during the build process.
+var GitHash string = "22676ee"
+
+func main() <span class="cov0" title="0">{
+        cmd.Execute(Version, BuildTime, GitHash)
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
