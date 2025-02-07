@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/hostedbrains/buildutil/cmd/root.go (12.4%)</option>
+				<option value="file0">github.com/hostedbrains/buildutil/cmd/root.go (19.7%)</option>
 				
 				<option value="file1">github.com/hostedbrains/buildutil/main.go (0.0%)</option>
 				
@@ -96,6 +96,7 @@ import (
         "errors"
         "fmt"
         "github.com/hostedbrains/toolbox"
+        "gopkg.in/yaml.v3"
         "log"
         "os"
         "os/exec"
@@ -151,6 +152,8 @@ The buildutil CLI allows you to increment your version parts.`,
                         fmt.Println("Version: " + Version)
                         fmt.Println("Build Date and Time: " + BuildTime)
                         fmt.Println("Git Hash: " + GitHash)
+                        printYAMLFile("buildutil.yaml")
+                        printTextFile(".version")
                 }</span>
                 <span class="cov0" title="0">if updateVersionData </span><span class="cov0" title="0">{
                         fmt.Println("Updating version Data")
@@ -485,6 +488,54 @@ func updateVersionDataFunc() <span class="cov0" title="0">{
                 fmt.Println("Error reading file:", err)
         }</span>
 }
+
+func printYAMLFile(fileName string) error <span class="cov8" title="1">{
+        // Check if the file exists
+        if _, err := os.Stat(fileName); os.IsNotExist(err) </span><span class="cov8" title="1">{
+                return fmt.Errorf("file does not exist: %s", fileName)
+        }</span>
+
+        // Read the file
+        <span class="cov8" title="1">data, err := os.ReadFile(fileName)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("error reading file: %v", err)
+        }</span>
+
+        // Unmarshal the YAML data into a map
+        <span class="cov8" title="1">var content map[string]interface{}
+        err = yaml.Unmarshal(data, &amp;content)
+        if err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("error unmarshalling YAML: %v", err)
+        }</span>
+
+        // Marshal the map back to a YAML formatted string
+        <span class="cov8" title="1">formattedData, err := yaml.Marshal(&amp;content)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("error marshalling YAML: %v", err)
+        }</span>
+
+        // Print the nicely formatted YAML content
+        <span class="cov8" title="1">fmt.Printf("Contents of '%s':\n%s\n", fileName, string(formattedData))
+        return nil</span>
+}
+
+// printTextFile reads a text file and prints its contents in the same format.
+func printTextFile(fileName string) error <span class="cov8" title="1">{
+        // Check if the file exists
+        if _, err := os.Stat(fileName); os.IsNotExist(err) </span><span class="cov8" title="1">{
+                return fmt.Errorf("file does not exist: %s", fileName)
+        }</span>
+
+        // Read the file
+        <span class="cov8" title="1">data, err := os.ReadFile(fileName)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("error reading file: %v", err)
+        }</span>
+
+        // Print the file content
+        <span class="cov8" title="1">fmt.Printf("Contents of '%s':\n%s\n", fileName, string(data))
+        return nil</span>
+}
 </pre>
 		
 		<pre class="file" id="file1" style="display: none">// Package main Copyright (c) 2024 Hostedbrains.
@@ -511,13 +562,13 @@ package main
 import "github.com/hostedbrains/buildutil/cmd"
 
 // Version indicates the current version of the application as a semantic version string.
-var Version string = "v0.4.1"
+var Version string = "v0.5.0"
 
 // BuildTime represents the build timestamp of the application, typically set during the build process.
-var BuildTime string = "2025-02-02T01:01:57"
+var BuildTime string = "2025-02-07T20:36:47"
 
 // GitHash represents the current Git commit hash of the application's source code, often set during the build process.
-var GitHash string = "70ff4d3"
+var GitHash string = "1e1a4d8"
 
 func main() <span class="cov0" title="0">{
         cmd.Execute(Version, BuildTime, GitHash)
